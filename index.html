@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCMP — Révisions Compilation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11151f;        /* deep schematic ink */
+  --ink-2:#1b2230;
+  --paper:#f3f1ea;      /* technical paper */
+  --paper-2:#eceadf;
+  --line:#d6d2c4;
+  --line-strong:#b9b3a0;
+  --text:#1b2330;
+  --muted:#5d6675;
+  --amber:#c9621c;      /* build-signal amber */
+  --amber-soft:#f0d9c4;
+  --teal:#1f7a6b;       /* correct / valid */
+  --teal-soft:#cfe7e0;
+  --red:#b23a32;        /* wrong */
+  --red-soft:#f2d6d2;
+  --front:#3a5d9c;
+  --middle:#7a5bb0;
+  --back:#c9621c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--text);
+  font-family:"Inter",system-ui,sans-serif;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"JetBrains Mono",monospace}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- NAVBAR ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;background:var(--ink);color:var(--paper);
+  border-bottom:2px solid #000;
+}
+.nav-inner{max-width:1180px;margin:0 auto;padding:0 22px;height:64px;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;cursor:pointer;user-select:none}
+.brand .logo{font-family:"Space Grotesk";font-weight:700;font-size:22px;letter-spacing:.5px}
+.brand .logo .arrow{color:var(--amber)}
+.brand .tag{font-family:"JetBrains Mono";font-size:11px;color:#8a93a6;letter-spacing:1px;text-transform:uppercase}
+.nav-links{display:flex;gap:4px}
+.nav-links button{
+  background:transparent;border:1px solid transparent;color:#c7cdda;
+  padding:9px 15px;border-radius:7px;font-size:14px;font-weight:600;letter-spacing:.2px;
+  transition:all .15s;
+}
+.nav-links button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-links button.active{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+.nav-links button.active.glob{background:var(--paper);color:var(--ink)}
+.burger{display:none;background:transparent;border:1px solid #39414f;color:var(--paper);border-radius:7px;padding:7px 10px;font-size:18px}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.view{display:none;animation:fade .25s ease}
+.view.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- HERO / HOME ---------- */
+.hero{padding:54px 0 30px}
+.hero .kicker{font-family:"JetBrains Mono";font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700}
+.hero h1{font-family:"Space Grotesk";font-weight:700;font-size:clamp(34px,6vw,60px);line-height:1.02;margin:14px 0 10px;letter-spacing:-1px}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:620px;margin:0 0 26px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  border:2px solid var(--ink);background:var(--ink);color:var(--paper);
+  padding:12px 20px;border-radius:9px;font-weight:600;font-size:15px;transition:transform .12s, box-shadow .12s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:4px 4px 0 var(--line-strong)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+
+/* pipeline signature */
+.pipeline{margin:46px 0 8px;border:1px solid var(--line);border-radius:14px;background:#fbfaf5;overflow:hidden}
+.pipeline-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--paper-2)}
+.pipeline-head h3{margin:0;font-family:"Space Grotesk";font-size:16px}
+.pipeline-head span{font-family:"JetBrains Mono";font-size:11px;color:var(--muted);letter-spacing:1px}
+.stages{display:flex;flex-wrap:wrap;gap:0}
+.stage{flex:1;min-width:230px;padding:18px;border-right:1px dashed var(--line)}
+.stage:last-child{border-right:none}
+.stage .stitle{font-family:"JetBrains Mono";font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.stage ol{margin:0;padding-left:0;list-style:none;counter-reset:s}
+.stage ol li{font-size:13.5px;padding:4px 0 4px 26px;position:relative;color:#3a4250;border-top:1px solid #efece2}
+.stage ol li:first-child{border-top:none}
+.stage ol li:before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;font-family:"JetBrains Mono";font-size:11px;color:var(--muted)}
+.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:34px 0 60px}
+.hcard{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fbfaf5}
+.hcard h4{margin:0 0 6px;font-family:"Space Grotesk";font-size:17px}
+.hcard p{margin:0;font-size:14px;color:var(--muted)}
+
+/* ---------- COURS ---------- */
+.section-head{padding:40px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.section-head .kicker{font-family:"JetBrains Mono";font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);font-weight:700}
+.section-head h2{font-family:"Space Grotesk";font-size:clamp(26px,4vw,38px);margin:8px 0 6px;letter-spacing:-.5px}
+.section-head p{margin:0;color:var(--muted);max-width:680px}
+
+.cours-layout{display:grid;grid-template-columns:280px 1fr;gap:34px;padding-bottom:70px}
+.chapnav{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.chapnav .grouplbl{font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;font-weight:700;display:flex;align-items:center;gap:7px}
+.chapnav .grouplbl:first-child{margin-top:0}
+.chapnav button{
+  display:flex;width:100%;text-align:left;gap:11px;align-items:flex-start;
+  background:transparent;border:none;border-left:2px solid var(--line);
+  padding:9px 12px;color:var(--text);transition:all .14s;border-radius:0 7px 7px 0;
+}
+.chapnav button:hover{background:#fbfaf5;border-left-color:var(--line-strong)}
+.chapnav button.active{background:#fff;border-left-color:var(--amber);box-shadow:0 1px 0 var(--line)}
+.chapnav button .num{font-family:"JetBrains Mono";font-size:12px;color:var(--muted);padding-top:1px}
+.chapnav button.active .num{color:var(--amber);font-weight:700}
+.chapnav button .lbl{font-size:13.5px;font-weight:600;line-height:1.3}
+
+.chapter{min-width:0}
+.chapter .crumbs{font-family:"JetBrains Mono";font-size:12px;color:var(--muted);letter-spacing:.5px;margin-bottom:10px}
+.chapter .crumbs b{color:var(--amber)}
+.chapter h2{font-family:"Space Grotesk";font-size:clamp(26px,4vw,36px);margin:0 0 6px;letter-spacing:-.5px;line-height:1.05}
+.chapter .sub{color:var(--muted);font-size:16px;margin:0 0 8px}
+.stage-pill{display:inline-flex;align-items:center;gap:7px;font-family:"JetBrains Mono";font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:5px 10px;border-radius:20px;background:var(--paper-2);border:1px solid var(--line);margin-bottom:26px}
+
+.note{margin:0 0 30px}
+.note h3{font-family:"Space Grotesk";font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.note h3:before{content:"";width:14px;height:14px;border:3px solid var(--amber);border-radius:3px;display:inline-block;flex:none}
+.note ul{margin:10px 0 0;padding-left:0;list-style:none}
+.note ul li{position:relative;padding:6px 0 6px 22px;border-top:1px solid #efece2;font-size:15px}
+.note ul li:first-child{border-top:none}
+.note ul li:before{content:"›";position:absolute;left:4px;color:var(--amber);font-weight:700}
+.note ul li b{color:var(--ink)}
+.k{font-family:"JetBrains Mono";font-size:.86em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#3a4250;white-space:nowrap}
+.callout{border-left:3px solid var(--teal);background:var(--teal-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14.5px}
+.callout.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+pre.code{background:var(--ink);color:#e7eaf0;border-radius:10px;padding:15px 17px;overflow:auto;font-family:"JetBrains Mono";font-size:12.5px;line-height:1.5;margin:14px 0}
+pre.code .c{color:#8a93a6}
+pre.code .kw{color:#e0a060}
+.chap-foot{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.chap-foot button{flex:1;background:#fbfaf5;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;transition:all .14s}
+.chap-foot button:hover{border-color:var(--amber);background:#fff}
+.chap-foot button:disabled{opacity:.35;cursor:not-allowed}
+.chap-foot button.next{text-align:right}
+.chap-foot .dir{font-family:"JetBrains Mono";font-size:11px;color:var(--muted);letter-spacing:1px}
+.chap-foot .t{font-weight:600;font-size:14px;margin-top:2px}
+.chap-foot .quizlink{flex:none;background:var(--amber);border-color:var(--amber);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:170px}
+.chap-foot .quizlink .t{color:#fff}
+.chap-foot .quizlink .dir{color:#ffe6d2}
+
+/* ---------- QCM ---------- */
+.quiz-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding-bottom:70px}
+.qpick{
+  border:1px solid var(--line);border-radius:13px;padding:20px;background:#fbfaf5;
+  display:flex;flex-direction:column;gap:6px;transition:all .15s;text-align:left;color:var(--text);
+}
+.qpick:hover{border-color:var(--amber);transform:translateY(-3px);box-shadow:5px 6px 0 var(--line)}
+.qpick .top{display:flex;justify-content:space-between;align-items:center}
+.qpick .num{font-family:"JetBrains Mono";font-size:13px;color:var(--amber);font-weight:700}
+.qpick .count{font-family:"JetBrains Mono";font-size:11px;color:var(--muted)}
+.qpick h4{margin:2px 0 0;font-family:"Space Grotesk";font-size:18px;line-height:1.15}
+.qpick p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.qpick .best{font-family:"JetBrains Mono";font-size:11px;margin-top:8px;color:var(--teal);font-weight:700}
+
+.quiz-stage{padding-bottom:80px}
+.quiz-bar{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.quiz-bar .back{background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--muted)}
+.quiz-bar .back:hover{border-color:var(--ink);color:var(--ink)}
+.progress{flex:1;height:8px;background:var(--paper-2);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--amber);width:0;transition:width .3s}
+.quiz-bar .counter{font-family:"JetBrains Mono";font-size:13px;color:var(--muted);min-width:54px;text-align:right}
+.quiz-title{font-family:"Space Grotesk";font-size:22px;margin:6px 0 22px}
+.quiz-title small{display:block;font-family:"Inter";font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+
+.q{border:1px solid var(--line);border-radius:13px;padding:22px;background:#fbfaf5;margin-bottom:16px}
+.q .qhead{display:flex;gap:12px;margin-bottom:14px}
+.q .qnum{font-family:"JetBrains Mono";font-weight:700;color:var(--amber);font-size:14px;flex:none}
+.q .qtext{font-size:16px;font-weight:600;line-height:1.4}
+.q .qtext .k{font-weight:400}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:9px;
+  transition:all .12s;color:var(--text);font-size:14.5px;
+}
+.opt:hover:not(:disabled){border-color:var(--line-strong);background:#fffdf7}
+.opt .mark{font-family:"JetBrains Mono";font-weight:700;font-size:13px;flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line-strong);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.opt.sel{border-color:var(--ink)}
+.opt.sel .mark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt.correct{border-color:var(--teal);background:var(--teal-soft)}
+.opt.correct .mark{background:var(--teal);color:#fff;border-color:var(--teal)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.wrong .mark{background:var(--red);color:#fff;border-color:var(--red)}
+.opt:disabled{cursor:default}
+.explain{margin-top:6px;font-size:13.5px;background:#fff;border:1px dashed var(--line-strong);border-radius:9px;padding:11px 13px;display:none}
+.explain.show{display:block}
+.explain b{color:var(--teal)}
+
+.quiz-actions{display:flex;gap:12px;margin-top:8px}
+.quiz-actions .btn{flex:none}
+.result{border:1px solid var(--line);border-radius:14px;background:#fff;padding:26px;text-align:center;margin-bottom:18px;display:none}
+.result.show{display:block;animation:fade .3s}
+.result .score{font-family:"Space Grotesk";font-size:52px;font-weight:700;line-height:1}
+.result .score small{font-size:22px;color:var(--muted)}
+.result .verdict{font-size:16px;margin:8px 0 4px;font-weight:600}
+.result .sub{color:var(--muted);font-size:14px}
+.result .rbtns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+.footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:12.5px;font-family:"JetBrains Mono"}
+.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:880px){
+  .cours-layout{grid-template-columns:1fr}
+  .chapnav{position:static;max-height:none;display:none}
+  .chapnav.open{display:block;margin-bottom:24px}
+  .chapnav-toggle{display:flex}
+  .home-grid{grid-template-columns:1fr}
+  .quiz-pick{grid-template-columns:1fr}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--ink);flex-direction:column;padding:10px 22px 16px;border-bottom:2px solid #000}
+  .nav-links.open{display:flex}
+  .nav-links button{width:100%;text-align:left}
+  .burger{display:block}
+}
+.chapnav-toggle{display:none;width:100%;justify-content:space-between;align-items:center;background:#fbfaf5;border:1px solid var(--line);border-radius:10px;padding:12px 15px;font-weight:600;margin-bottom:6px}
+@media(max-width:880px){.chapnav-toggle{display:flex}}
+*:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand" onclick="go('home')">
+      <span class="logo">CCMP<span class="arrow"> →</span></span>
+      <span class="tag">compilation · révisions</span>
+    </div>
+    <div class="nav-links" id="navlinks">
+      <button data-nav="cours" onclick="go('cours')">Cours</button>
+      <button data-nav="qcm" onclick="go('qcm')">QCM</button>
+      <button class="glob" data-nav="global" onclick="go('global')">QCM Global</button>
+    </div>
+    <button class="burger" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section class="view show" id="view-home">
+  <div class="wrap hero">
+    <div class="kicker">Compiler Construction</div>
+    <h1>Du texte source<br>à l'exécutable.</h1>
+    <p class="lead">Tout le cours de compilation, condensé en 10 chapitres qui suivent le pipeline réel d'un compilateur — avec un QCM pour chaque étape et un examen blanc qui balaie tout le programme.</p>
+    <div class="cta-row">
+      <button class="btn amber" onclick="go('cours')">Réviser le cours →</button>
+      <button class="btn ghost" onclick="go('global')">Lancer le QCM Global</button>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipeline-head">
+        <h3>Le pipeline du compilateur</h3>
+        <span>FRONT · MIDDLE · BACK END</span>
+      </div>
+      <div class="stages">
+        <div class="stage">
+          <div class="stitle"><span class="dot" style="background:var(--front)"></span>Front-end — analyse</div>
+          <ol>
+            <li>Introduction &amp; architecture</li>
+            <li>AST &amp; traversées (visiteurs)</li>
+            <li>Analyse sémantique &amp; typage</li>
+            <li>Constructions de haut niveau</li>
+          </ol>
+        </div>
+        <div class="stage">
+          <div class="stitle"><span class="dot" style="background:var(--middle)"></span>Middle-end — synthèse</div>
+          <ol>
+            <li>Codegen, runtime &amp; GC</li>
+            <li>Middle-end &amp; Tree IR</li>
+            <li>Linéarisation (HIR → LIR)</li>
+          </ol>
+        </div>
+        <div class="stage">
+          <div class="stitle"><span class="dot" style="background:var(--back)"></span>Back-end — machine</div>
+          <ol>
+            <li>Basic blocks, MIPS, sélection</li>
+            <li>Backend : liveness, dataflow, SSA</li>
+            <li>Allocation de registres</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="hcard"><h4>Cours</h4><p>Les notions clés de chaque chapitre, condensées pour réviser vite : définitions, schémas mentaux, pièges d'examen.</p></div>
+      <div class="hcard"><h4>QCM par chapitre</h4><p>Un quiz ciblé pour chaque cours. Correction immédiate, explication pour chaque question, score sauvegardé.</p></div>
+      <div class="hcard"><h4>QCM Global</h4><p>Un examen blanc de 25 questions tirées au hasard dans les 10 chapitres. Le format des MCQ de l'examen.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COURS -->
+<section class="view" id="view-cours">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Le cours</div>
+      <h2>Réviser par chapitre</h2>
+      <p>Choisis une étape du pipeline. Chaque fiche tient sur un écran et va à l'essentiel ; le QCM du chapitre est à portée de clic en bas de page.</p>
+    </div>
+    <button class="chapnav-toggle" onclick="document.getElementById('chapnav').classList.toggle('open')">
+      <span>Sommaire des chapitres</span><span>☰</span>
+    </button>
+    <div class="cours-layout">
+      <aside class="chapnav" id="chapnav"></aside>
+      <article class="chapter" id="chapter"></article>
+    </div>
+  </div>
+</section>
+
+<!-- QCM PICKER + STAGE -->
+<section class="view" id="view-qcm">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Entraînement</div>
+      <h2>QCM par chapitre</h2>
+      <p>Un quiz pour chaque cours. Réponds, valide, et lis les explications — c'est là que la révision rentre vraiment.</p>
+    </div>
+    <div class="quiz-pick" id="quizpick"></div>
+  </div>
+</section>
+
+<!-- GLOBAL -->
+<section class="view" id="view-global">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Examen blanc</div>
+      <h2>QCM Global</h2>
+      <p>25 questions tirées dans l'ensemble des 10 chapitres, dans le désordre. Format des MCQ de l'examen (≈30 min). Bonne chance.</p>
+    </div>
+    <div id="globalhome" class="quiz-pick" style="grid-template-columns:1fr">
+      <div class="qpick" style="cursor:default;background:#fff">
+        <div class="top"><span class="num">// EXAMEN BLANC</span><span class="count" id="globbest"></span></div>
+        <h4>Tout le programme, au hasard</h4>
+        <p>Un échantillon de 25 questions couvrant front-end, middle-end et back-end. Tu peux le relancer autant de fois que tu veux : les questions changent.</p>
+        <div class="rbtns" style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn amber" onclick="startGlobal()">Démarrer l'examen →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- shared quiz container (used by both qcm + global) -->
+<section class="view" id="view-quiz">
+  <div class="wrap quiz-stage">
+    <div class="quiz-bar">
+      <button class="back" id="quizback">← Retour</button>
+      <div class="progress"><span id="progbar"></span></div>
+      <div class="counter" id="progcount">0 / 0</div>
+    </div>
+    <div class="quiz-title" id="quiztitle"></div>
+    <div class="result" id="result"></div>
+    <div id="questions"></div>
+    <div class="quiz-actions" id="quizactions"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>CCMP · révisions de compilation</span>
+    <span id="foot-progress"></span>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   DONNÉES DU COURS  —  10 chapitres (pipeline du compilateur)
+   ========================================================= */
+const STAGE = {
+  front:{label:"Front-end · analyse", color:"var(--front)"},
+  middle:{label:"Middle-end · synthèse", color:"var(--middle)"},
+  back:{label:"Back-end · machine", color:"var(--back)"}
+};
+
+const CH = [
+/* ---------- 1 ---------- */
+{id:"intro", num:"01", title:"Introduction & architecture", sub:"Qu'est-ce qu'un compilateur ? Le pipeline en trois blocs.", stage:"front",
+ notes:[
+  {h:"Compilateur, transpileur, interpréteur", li:[
+    "Un <b>compilateur</b> traduit un langage <b>source</b> vers un langage <b>cible</b> de niveau d'abstraction différent (souvent : code source → assembleur), <b>en préservant le sens</b>. C'est un traducteur.",
+    "Un <b>transpileur</b> traduit source → source de <b>même niveau</b> (ex. TypeScript → JavaScript).",
+    "Un <b>interpréteur</b> exécute le programme sans le traduire en langage machine (fetch → analyse → exécute, une instruction à la fois).",
+    "<b>N'importe quel langage</b> peut être compilé OU interprété. La plupart des interpréteurs (CPython, Lua…) contiennent en réalité un compilateur vers du <b>bytecode</b>."
+  ]},
+  {h:"Le pipeline en trois blocs", li:[
+    "<b>Front-end</b> (analyse) : comprendre l'entrée → analyse lexicale, syntaxique, sémantique (typage, vérifs contextuelles).",
+    "<b>Middle-end</b> (synthèse + optim) : raffinement de la représentation intermédiaire (IR), <b>optimisations génériques</b> indépendantes de la source et de la cible.",
+    "<b>Back-end</b> (synthèse) : tout ce qui est <b>spécifique au matériel</b> → sélection d'instructions, allocation de registres, optimisations ASM (SIMD, caches)."
+  ]},
+  {h:"Les phases détaillées (chaîne TC)", li:[
+    "Scanner : <span class='k'>chars → tokens</span> · Parser : <span class='k'>tokens → AST</span> · Binder : <span class='k'>AST → AST lié</span> · Type checker : <span class='k'>→ AST lié & typé</span>.",
+    "Translate : place les variables dans les activation records et génère la <span class='k'>HIR</span> · Canonicalize : remonte les effets de bord.",
+    "Instruction selection : <span class='k'>LIR → pré-asm</span> · Liveness analysis → interference graph · Register allocation : <span class='k'>→ ASM</span>."
+  ]},
+  {h:"Outils autour du compilateur (GCC)", li:[
+    "<b>Préprocesseur (cpp)</b> : transpileur source→source (macros, includes, conditionnels, suppression des commentaires). <span class='k'>gcc -E</span>",
+    "<b>Assembleur</b> : assembleur → code machine ; produit un <b>fichier objet</b> <span class='k'>.o</span>. <span class='k'>as foo.s -o foo.o</span>",
+    "<b>Linker</b> : fusionne les fichiers objets et résout les références pour produire l'<b>exécutable</b> (ELF).",
+    "<b>Cross-compiler</b> : génère du code pour une plateforme <b>autre</b> que celle où il tourne."
+  ]},
+  {h:"Stratégies de compilation", li:[
+    "<b>AOT</b> (ahead-of-time) : binaire natif produit avant exécution. <b>JIT</b> (just-in-time) : compilation pendant l'exécution.",
+    "<b>Bytecode</b> : code bas niveau portable, sans machine physique correspondante ; compilé, interprété ou exécuté par une <b>VM</b>. Le bytecode est partout (IR de middle-end, cœur des interpréteurs).",
+    "<b>Spectre portabilité ↔ performance</b> : Interpréteur (portable, lent, overhead runtime) → JIT → AOT (non portable, le plus rapide, sans overhead)."
+  ]},
+  {h:"Bootstrapping", li:[
+    "Technique pour produire un compilateur <b>auto-compilé</b> (un compilateur du langage X écrit en X). Avantages : un seul langage à maîtriser, test non trivial du langage, les améliorations profitent au compilateur et aux programmes.",
+    "Décrit par des <b>T-diagrams</b>. Langages bootstrappés : C++, Go, Rust, OCaml, Haskell (GHC), Ada (GNAT)…"
+  ]}
+ ]},
+/* ---------- 2 ---------- */
+{id:"ast", num:"02", title:"AST & traversées", sub:"Du texte à l'arbre, et comment le parcourir : le patron Visiteur.", stage:"front",
+ notes:[
+  {h:"Du texte à l'AST", li:[
+    "Le code source est un <b>flux de caractères</b> — une mauvaise structure pour le traitement. On le transforme en arbre.",
+    "<b>Lexing</b> (analyse lexicale) : découpe le texte en <b>tokens</b> atomiques (décrits par des expressions régulières), supprime le bruit (espaces, commentaires = <i>trivia</i>).",
+    "<b>Parsing</b> (analyse syntaxique) : transforme le flux de tokens en arbre selon une <b>grammaire</b> (règles de production récursives ; symboles <b>terminaux</b>/<b>non-terminaux</b>). Les grammaires ambiguës provoquent des conflits <span class='k'>shift/reduce</span> ou <span class='k'>reduce/reduce</span>."
+  ]},
+  {h:"Flex & Bison", li:[
+    "<b>Flex</b> : générateur d'analyseurs lexicaux (successeur de Lex). <b>Bison</b> : générateur de parsers (remplace YACC).",
+    "Bison par défaut = <b>LALR(1)</b> : sur conflit shift/reduce → fait le <b>shift</b> ; sur reduce/reduce → réduit avec la <b>1ère règle</b>.",
+    "<b>GLR</b> : explore les deux branches (plusieurs piles d'analyse), accepte les grammaires <b>ambiguës</b>."
+  ]},
+  {h:"Parse tree vs AST", li:[
+    "Le <b>parse tree</b> reflète la grammaire mais garde de l'info syntaxique redondante (parenthèses, ponctuation) → encombre l'analyse sémantique.",
+    "L'<b>AST</b> (Abstract Syntax Tree) est une représentation <b>abstraite, structurée, hiérarchique</b> qui élimine le bruit lexical tout en <b>préservant la sémantique</b>.",
+    "Conception : <b>factoriser</b> la hiérarchie (un seul <span class='k'>Binop</span> au lieu de Add/Sub/Mul/Div qui partagent tout)."
+  ]},
+  {h:"Error recovery & pretty-printing", li:[
+    "Reporter une seule erreur à la fois est frustrant et coûteux → on veut en signaler <b>plusieurs</b>. On ajuste le flux : supprimer / insérer / substituer des tokens.",
+    "<b>Local recovery</b> : symbole <span class='k'>error</span>, on cherche un token de <b>synchronisation</b> et on reprend. <b>Global recovery</b> (Burke-Fisher) : essaie insertion/suppression/remplacement, grammaire inchangée. Il faut produire un <b>nœud AST</b> pour les erreurs.",
+    "<b>Pretty-printer</b> : ré-affiche l'AST selon un style. Test clé : si l'entrée respecte déjà le style, la sortie est <b>identique</b> à l'entrée."
+  ]},
+  {h:"Traversées : le patron Visiteur", li:[
+    "Mettre le code de chaque passe (pretty-print, typage, binding…) <b>dans</b> les classes de l'AST via l'héritage → code dispersé, AST obscurci, ingénérable. On veut un <b>traitement externe</b>.",
+    "Problème : le dispatch statique se base sur le type <b>déclaré</b>, on veut le dispatch <b>dynamique</b> (type réel, <span class='k'>virtual</span>). Les <b>multiméthodes</b> n'existent pas en C++ → on simule via un <b>trampoline</b>.",
+    "<b>Visiteur</b> (Gang of Four) : <span class='k'>accept(v)</span> dans chaque nœud + <span class='k'>visit*(node)</span> dans le visiteur, qui s'appellent l'un l'autre → <b>double dispatch</b>. Sépare l'algorithme de la structure.",
+    "Variantes : visiteur par défaut (ne traite que les nœuds pertinents), const/non-const, <b>combinateurs</b> (Identity, Sequence, Choice, All, One)."
+  ]}
+ ]},
+/* ---------- 3 ---------- */
+{id:"sem", num:"03", title:"Analyse sémantique", sub:"Noms, portées, binding, table des symboles et vérification de types.", stage:"front",
+ notes:[
+  {h:"Noms, portées, durées de vie", li:[
+    "Noms = identifiants = symboles : trois façons de désigner la même chose (référer à des entités : variables, types, fonctions…).",
+    "<b>String interning</b> : une seule occurrence par identifiant (en C++ : un itérateur dans un <span class='k'>std::set</span>) → gagne temps et place.",
+    "<b>Scope</b> (portée) = région textuelle où le nom est disponible. <b>Statique/lexical</b> (calculable à la compilation) vs <b>dynamique</b> (dépend du chemin d'exécution).",
+    "Le scoping statique permet le <b>binding statique</b>, le <b>typage statique</b> et le typage fort (Ada, Tiger). La <b>durée de vie</b> (lifetime) concerne l'exécution, ≠ la portée (visibilité)."
+  ]},
+  {h:"Binding (liaison)", li:[
+    "<b>Binding</b> = lier un identifiant à un objet. <b>Binding time</b> : compilation (objets statiques), édition de liens (adresses relatives), chargement (objets partagés), exécution (objets du tas).",
+    "<b>Static (early) binding</b> : association à la compilation. <b>Dynamic (late) binding</b> : code qui identifie l'objet à l'exécution (ex. appel virtuel).",
+    "Compromis : early = inflexible mais <b>efficace</b> ; late = <b>flexible</b> mais moins efficace."
+  ]},
+  {h:"Binder & table des symboles", li:[
+    "<b>Binder</b> : part d'un environnement vide ; pour chaque déclaration, ajoute l'identifiant ; pour chaque usage, lie à la bonne déclaration → <b>threade l'AST</b> ; en fin de scope, retire les identifiants invisibles.",
+    "La <b>table des symboles</b> maintient le ou les environnements (mal nommée). 3 stratégies :",
+    "<b>Strat. 1</b> — pile de hashtables (un env par scope) : lookup local <span class='k'>O(1)</span>, lookup complet <span class='k'>O(|S|)</span> (|S| = nb de scopes imbriqués).",
+    "<b>Strat. 2</b> — copie de l'env courant à chaque scope : lookup complet <span class='k'>O(1)</span> mais coûteux en mémoire.",
+    "<b>Strat. 3</b> — hashtable + listes (doublement) chaînées (style GCC/Clang) : le meilleur compromis."
+  ]},
+  {h:"Vérification de types", li:[
+    "But du <b>type checking</b> : <b>rejeter les valeurs impossibles</b>. L'assembleur est non typé (les opérateurs, eux, sont « typés »).",
+    "<b>Coercion</b> = conversion implicite : <b>widening</b> (petit→grand, ex. int→float) ou <b>narrowing</b> (grand→petit). Java n'autorise que le widening.",
+    "<b>Typage fort</b> : les erreurs de type sont toujours détectées (C/C++ ne le sont pas à cause des <span class='k'>union</span>).",
+    "<b>Équivalence</b> : par <b>nom</b> (même déclaration / même nom de type) vs <b>structurelle</b> (mêmes structures).",
+    "<b>Statique</b> (C, Java) vs <b>dynamique</b> (Scheme, Python) vs <b>non typé</b> (assembleur). <b>Type statique</b> (compile-time, sur-ensemble des types possibles) vs <b>type dynamique</b> (la classe du <span class='k'>new C()</span>, runtime)."
+  ]},
+  {h:"Inférence de types", li:[
+    "<b>Type checking</b> = vérifier un programme entièrement typé ; <b>type inference</b> = remplir les types manquants. Le typage statique ne nécessite pas des types explicites.",
+    "On utilise des <b>règles d'inférence</b> notées <span class='k'>⊢</span> (« il est prouvable que »). Ex. : <span class='k'>e1:int  e2:int ⟹ e1+e2:int</span>.",
+    "Le type checking est <b>compositionnel</b> : on décompose, on type chaque sous-expression, puis on type le tout, en maintenant un <b>environnement de types Γ</b>."
+  ]}
+ ]},
+/* ---------- 4 ---------- */
+{id:"codegen", num:"04", title:"Codegen, runtime & GC", sub:"Vers l'exécutable : IR, LLVM, runtime et ramasse-miettes.", stage:"middle",
+ notes:[
+  {h:"Le middle-end & l'IR", li:[
+    "But du middle-end : <b>optimisations génériques</b> + <b>simplifier le back-end</b> (pas de séquences imbriquées, pas d'expressions, pas de cjump 2-voies en ASM, convention d'appel).",
+    "Une <b>représentation intermédiaire</b> n'est pas obligatoire, mais préférable pour les optimisations et les compilateurs <b>retargetable</b> (N langages × M cibles → on passe par 1 IR).",
+    "Niveau d'abstraction de l'IR : proche du front, proche du back, barycentre, <b>deux IR</b> (HIR + LIR), ou plusieurs IR où chacun est du <b>sucre</b> sur le suivant → HIR→LIR = simple <b>désucrage</b>."
+  ]},
+  {h:"LLVM", li:[
+    "<b>LLVM</b> : collection modulaire et réutilisable de technos de compilation. Prend de l'IR, émet de l'IR optimisé, puis de l'ASM. Permet la compilation statique ou le <b>JIT</b>. (Né en 2000, Adve &amp; Lattner.)",
+    "Outils basés sur LLVM : Clang, LLDB, les sanitizers, Rust, Swift, Kotlin…",
+    "Idée : traduire notre AST (lié et typé) en <b>LLVM-IR</b> (via un visiteur), et laisser LLVM produire l'ASM. L'optimiseur fait par ex. du <b>constant folding</b>."
+  ]},
+  {h:"Runtime ≠ bibliothèque standard", li:[
+    "Le <b>runtime</b> est l'environnement <b>minimal</b> nécessaire pour exécuter le langage correctement (gestion mémoire, primitives, communication avec l'OS…).",
+    "La <b>bibliothèque standard</b> est une bibliothèque d'usage courant, fournie avec le langage mais <b>non strictement nécessaire</b> (ex. Rust <span class='k'>no_std</span>). Runtimes et stdlib interagissent mais sont distincts.",
+    "Implémentation : en interprétation de bytecode → le runtime est dans la VM ; en AOT → il doit être implémenté nativement pour chaque cible."
+  ]},
+  {h:"Garbage collection — fondamentaux", li:[
+    "Un objet est <b>garbage</b> s'il ne sera plus jamais utilisé — <b>indécidable</b> en général. On l'approxime par la <b>reachability</b> : un objet est accessible s'il peut encore être référencé.",
+    "On part du <b>root set</b> (variables statiques, locales de chaque thread, args des méthodes actives, pile…) et on fait un parcours de graphe."
+  ]},
+  {h:"Les trois algorithmes de GC", li:[
+    "<b>Reference counting</b> : un compteur par objet, +1 à chaque nouvelle référence, −1 à chaque suppression ; libéré à 0. <span class='k'>+</span> simple, temps réel. <span class='k'>−</span> 1 mot par objet, <b>ne récupère pas les cycles</b>.",
+    "<b>Mark &amp; sweep</b> : phase de <b>marquage</b> depuis le root set (worklist), puis <b>balayage</b> du tas (on récupère les non-marqués). <span class='k'>+</span> récupère les cycles. <span class='k'>−</span> « stop the world », fragmentation, parcourt tout le tas.",
+    "<b>Stop &amp; copy</b> : deux zones ; on copie les objets vivants dans l'autre zone (<b>forwarding pointers</b>), on récupère l'ancienne en <span class='k'>O(1)</span>. <span class='k'>+</span> compacte le tas, alloc = simple incrément. <span class='k'>−</span> divise par 2 la mémoire utile."
+  ]},
+  {h:"Approches hybrides", li:[
+    "<b>« Objects die young »</b> : la plupart des objets ont une durée de vie très courte → GC <b>générationnel</b>.",
+    "Java : tas en <b>eden / survivors / tenured</b> ; stop-and-copy modifié pour les jeunes objets, mark-and-sweep complet pour les objets âgés.",
+    "C : <b>Boehm GC</b> (mark &amp; sweep, <b>conservatif</b> — considère toutes les variables comme racines)."
+  ]}
+ ]},
+/* ---------- 5 ---------- */
+{id:"highlevel", num:"05", title:"Constructions de haut niveau", sub:"Sucre syntaxique, surcharge, échappement et typage objet.", stage:"front",
+ notes:[
+  {h:"Sucre syntaxique & désucrage", li:[
+    "<b>Sucre syntaxique</b> (terme de Landin, 1964) : ajouts qui rendent un langage plus lisible/écrivable <b>sans changer son expressivité</b>.",
+    "<b>Désucrage</b> : réécrire ces fonctionnalités avec quelques constructions du <b>cœur</b> du langage. <span class='k'>+</span> plus lisible. <span class='k'>−</span> bloat, peut affecter la structure formelle (et les messages d'erreur).",
+    "Désucrage de base : parcourir l'AST avec un visiteur, construire le nouveau sous-AST, remplacer. <b>TWEASTs</b> (Text With Embedded AST) : désucrer directement dans le parser via la <b>syntaxe concrète</b> (moins de classes d'AST, moins de passes)."
+  ]},
+  {h:"Désucrage dangereux", li:[
+    "Attention aux <b>effets de bord</b> et <b>réévaluations</b>. Pour un opérateur <span class='k'>a ≤ b ≤ c</span>, évaluer <span class='k'>b</span> deux fois est faux → il faut sauvegarder les opérandes dans des <b>temporaires</b> et préserver l'ordre d'évaluation."
+  ]},
+  {h:"Surcharge (overloading)", li:[
+    "<b>Surcharge</b> : plusieurs entités portant le même nom mais <b>distinguables statiquement</b> (par arité, type…). <b>Aliasing</b> = l'inverse : une entité, plusieurs noms.",
+    "Résolue par <b>renommage / mangling</b> (ex. <span class='k'>_Z1fi</span> pour <span class='k'>f(int)</span>) → c'est du <b>sucre syntaxique</b>.",
+    "En Tiger : <span class='k'>&lt; &lt;= &gt; &gt;=</span> surchargés pour int/string ; <span class='k'>= &lt;&gt;</span> pour int/string/array/record."
+  ]},
+  {h:"Binders avancés & mémoire des scopes", li:[
+    "Définitions <b>simultanées</b> du même identifiant (variable, type, fonction) → maintenir <b>plusieurs environnements</b> actifs (une table par espace de noms).",
+    "Quand désallouer la mémoire d'un scope ? <b>scope end</b> (tout depuis le dernier scope_begin — risqué), <b>pass end</b>, <b>lié à l'AST</b> (la donnée meurt avec le nœud — recommandé), à la main, ou jamais."
+  ]},
+  {h:"Analyse d'échappement (escape analysis)", li:[
+    "Une variable <b>échappe</b> = elle ne peut pas tenir dans un registre. En Tiger : une variable/argument accédé depuis une <b>fonction imbriquée</b> (variable <b>non-locale</b>).",
+    "Phase <b>requise</b> avant la traduction en IR (et l'une des dernières infos liées à la source). Approche <b>conservatrice</b> : tout marquer comme échappant (sûr : mettre une variable non-échappante sur la pile est inoffensif, l'inverse non).",
+    "Calcul : tout marqué non-échappant, puis détecter et marquer les échappants (il suffit de connaître la <b>profondeur</b> du scope de déclaration)."
+  ]},
+  {h:"Typage objet : sous-typage", li:[
+    "<b>X &lt; Y</b> : X est sous-classe de Y ; un objet de type X est utilisable là où un Y est attendu. Transitif.",
+    "<b>Théorème de robustesse</b> : ∀E, <span class='k'>dynamic_type(E) &lt; static_type(E)</span>.",
+    "Règle du <span class='k'>if</span> avec objets → <b>LUB</b> (Least Upper Bound, plus petit super-type commun) : <span class='k'>if c then e1:A else e2:B  :  LUB(A,B)</span>.",
+    "Surcharge + héritage : trouver la <b>meilleure spécialisation</b> via un <b>ordre partiel</b> (A&lt;B ssi tous les paramètres A<sub>i</sub>&lt;B<sub>i</sub>) ; si plusieurs candidats → appel <b>ambigu</b>. Fonctions variadiques traitées par niveaux."
+  ]}
+ ]},
+/* ---------- 6 ---------- */
+{id:"middle", num:"06", title:"Middle-end & Tree IR", sub:"Représentations intermédiaires, l'arbre de Appel, frames et static link.", stage:"middle",
+ notes:[
+  {h:"Niveaux et saveurs d'IR", li:[
+    "L'IR est un <b>modèle fidèle</b> du programme dans un langage abstrait. « Le design d'un langage intermédiaire est largement un art, pas une science » (Muchnick).",
+    "Saveurs : <b>impératif</b> — stack-based (Java bytecode) ou register-based (RTL de GCC, Tree de TC) — ou <b>fonctionnel</b> (vers du λ-calcul).",
+    "<b>Stack-based</b> : <span class='k'>+</span> traduction/interprétation simples, compact, pas de pression sur les registres ; <span class='k'>−</span> mal adapté aux archis modernes, dur à analyser/optimiser.",
+    "<b>Register-based</b> : <span class='k'>+</span> adapté aux archis, data flow clair ; <span class='k'>−</span> moins compact, plus dur à synthétiser/interpréter. Structures : adresses (triples / quadruples), Tree, dag."
+  ]},
+  {h:"Le Tree IR (Appel)", li:[
+    "Langage intermédiaire simple : structure d'arbre, expressions ET instructions, vrais appels de fonctions, nombre <b>illimité</b> de registres (temporaries), cjump <b>2-voies</b>, <b>aucune convention</b>.",
+    "Grammaire des <b>expressions</b> : <span class='k'>const · name · temp · binop · mem · call · eseq</span>.",
+    "Grammaire des <b>instructions</b> : <span class='k'>move · sxp · jump · cjump · seq · label</span>."
+  ]},
+  {h:"Les temporaries", li:[
+    "Un <b>temp</b> est un registre <b>abstrait</b> : offre illimitée, sans sens matériel, mappé plus tard à un vrai registre ou un emplacement de pile.",
+    "Ce n'est <b>ni</b> une case mémoire <b>ni</b> un registre : pas d'adresse, pas d'aliasing, pas de stockage fixe. Il <b>encode le data flow</b> (qui utilise le résultat de qui) ; les décisions de stockage sont reportées."
+  ]},
+  {h:"Activation frames", li:[
+    "Chaque fonction établit son <b>stack frame</b> (activation record) : sauve/restaure l'état (caller/callee), accède aux paramètres et locaux via le <b>frame pointer ($fp)</b>.",
+    "Une frame contient : paramètres, variables locales, registres sauvegardés… Allouée à l'entrée, désallouée au retour.",
+    "Une variable encore nécessaire <b>après un appel</b> doit être stockée dans la frame (<span class='k'>MEM(fp − 4)</span>) car l'appel peut réutiliser registres et temporaries."
+  ]},
+  {h:"Mémoire & pile", li:[
+    "<b>Hiérarchie mémoire</b> : registres (1 cycle) → cache L1/L2 → RAM (~100 cycles) → disque. → <b>utiliser les registres au maximum</b>.",
+    "Modèles d'allocation : <b>global</b> (statique), <b>automatic</b> (durée = la fonction), <b>heap</b> (malloc/free ou GC).",
+    "La pile d'activation : <b>$fp</b> = frontière interne, <b>$sp</b> = frontière externe ; elle croît vers le bas. Les appels forment un processus LIFO (parcours en profondeur de l'arbre d'appels)."
+  ]},
+  {h:"Static link (fonctions imbriquées)", li:[
+    "Dans les langages à fonctions imbriquées (Pascal, OCaml, Tiger), une fonction peut utiliser une variable <b>non-locale</b> : ni locale, ni globale, mais locale à une fonction <b>englobante</b>.",
+    "Avec le <b>scope statique</b>, il faut un <b>static link</b> : un pointeur vers la frame du parent syntaxique. Le <b>caller</b> passe son propre <span class='k'>fp</span> comme 1er argument <b>caché</b> au callee, qui accède ainsi aux variables de l'englobant."
+  ]}
+ ]},
+/* ---------- 7 ---------- */
+{id:"linear", num:"07", title:"Linéarisation (HIR → LIR)", sub:"Traduction sensible au contexte, élimination des seq/eseq.", stage:"middle",
+ notes:[
+  {h:"Traduction sensible au contexte", li:[
+    "La traduction d'une condition <span class='k'>a &lt; b</span> dépend de son <b>usage</b> : dans un <span class='k'>if</span>, dans une affectation <span class='k'>x := a&lt;b</span>, ou comme simple effet de bord <span class='k'>(a&lt;b, …)</span>.",
+    "Quand le visiteur traduit <span class='k'>a &lt; b</span>, il ne connaît pas encore le contexte. Solution : des <b>shells de prototraduction</b> qui <b>retardent</b> la traduction :",
+    "<b>Ex</b> (expression) · <b>Nx</b> (statement) · <b>Cx</b> (condition). On demande ensuite <span class='k'>un_ex / un_nx / un_cx</span> selon l'usage réel. <b>Ix</b> donne la meilleure traduction des conditions composées (&amp;, |)."
+  ]},
+  {h:"Traduire les constructions complexes", li:[
+    "Création de tableau/record, comparaison de chaînes → on introduit un <b>runtime</b> qui fournit <span class='k'>malloc</span>, <span class='k'>memcpy</span>, etc.",
+    "<b>Boucle while</b> : <span class='k'>test: if not cond goto done; body; goto test; done:</span>.",
+    "<b>Boucle for</b> : attention si <span class='k'>i</span> est non signé (arithmétique modulo 2ⁿ) — la traduction naïve peut boucler à l'infini. La <b>bonne</b> traduction teste avant d'incrémenter."
+  ]},
+  {h:"Pourquoi passer de HIR à LIR", li:[
+    "La HIR est <b>inadéquate</b> pour la machine : séquences imbriquées, présence d'expressions, conventions d'appel manquantes, cjump 2-voies, nombre de registres limité.",
+    "La <b>LIR</b> est un assembleur <b>générique et sans registres</b> (un sous-ensemble de HIR). Le <b>back-end</b> traduit ensuite la LIR en ASM correct."
+  ]},
+  {h:"Stratégies d'évaluation & appels", li:[
+    "<b>Call-by-value</b> (par défaut) : les arguments sont évalués <b>avant</b> l'appel. Autres : call-by-name (réévalué à chaque usage), call-by-need (mémoïsé), call-by-reference.",
+    "Transformation explicite : évaluer les arguments dans des temporaires <b>de gauche à droite</b> (l'ordre compte à cause des effets de bord), puis appeler. Les appels deviennent de purs consommateurs de temporaries.",
+    "Contrainte LIR : les <b>appels</b> ne peuvent apparaître qu'au <b>top-level</b> d'une instruction (pas dans un binop, un mem…) → <b>extraction d'appel</b>."
+  ]},
+  {h:"Linéarisation : système de réécriture", li:[
+    "Objectif : éliminer <span class='k'>eseq</span> et <span class='k'>seq</span>. Règles : (1) <b>aplatir</b> les seq imbriquées ; (2) remplacer <span class='k'>eseq</span> par <span class='k'>seq</span> quand possible ; (3) <b>remonter</b> les eseq vers la racine.",
+    "<b>Piège</b> : remonter un <span class='k'>eseq</span> situé à droite d'un <span class='k'>binop</span> est <b>FAUX</b> si l'instruction a un effet de bord sur la 1ère opérande → on doit d'abord <b>sauvegarder</b> celle-ci dans un temporaire.",
+    "On applique jusqu'à un <b>point fixe</b>. La <b>profondeur</b> de l'AST décroît à chaque transformation (même si on ajoute parfois des seq) → la linéarisation <b>termine</b> et est <b>correcte</b>.",
+    "<b>Commutativité</b> : ne jamais affirmer « ça commute » à tort ; approximation <b>conservatrice</b> : une constante commute toujours."
+  ]}
+ ]},
+/* ---------- 8 ---------- */
+{id:"blocks", num:"08", title:"Basic blocks, MIPS & sélection", sub:"Découpage, traces, CISC/RISC, MIPS et pavage d'instructions.", stage:"back",
+ notes:[
+  {h:"Basic blocks", li:[
+    "Problème : traduire un <b>cjump 2-voies</b> de HIR en ASM. L'assembleur réel = branchement conditionnel + <b>fallthrough</b> ; un seul label explicite.",
+    "Un <b>basic block</b> : suite d'instructions toujours <b>entrée au début</b> et <b>sortie à la fin</b>. La 1ère instruction est un <span class='k'>label</span>, la dernière un <span class='k'>jump/cjump</span>, et aucun autre label/jump au milieu.",
+    "Algo : on scanne ; nouveau bloc à chaque label ; fin de bloc à chaque jump/cjump ; si un bloc finit sans saut → on ajoute un jump vers le suivant ; si un bloc n'a pas de label → on en invente un."
+  ]},
+  {h:"CFG & traces", li:[
+    "<b>CFG</b> (control-flow graph) : nœuds = instructions (ou blocs), arêtes = transferts de contrôle. L'AST décrit la <b>syntaxe</b> (ce qui est écrit), le CFG décrit la <b>sémantique</b> (ce qui se passe à l'exécution).",
+    "Une <b>trace</b> est un <b>chemin simple</b> dans le CFG (suite de blocs exécutés consécutivement, sans répétition). On favorise le <b>fallthrough</b> et on regroupe le code chaud (cache d'instructions).",
+    "Construction <b>greedy</b> (gloutonne). Après les traces : la branche <b>false</b> du cjump est en fallthrough, chaque cjump a un seul label → directement traduisible en ASM. Limite : décisions locales → traces sous-optimales (boucles chaudes mal placées)."
+  ]},
+  {h:"CISC vs RISC", li:[
+    "L'<b>ISA</b> (Instruction Set Architecture) est la partie visible au programmeur/compilateur.",
+    "<b>CISC</b> : 100-250 instructions, peu de registres, arithmétique <b>en mémoire</b>, longueur <b>variable</b>, effets multiples. <span class='k'>+</span> code court, compilateur simplifié. <span class='k'>−</span> décodage lent, peu de registres généraux.",
+    "<b>RISC</b> : registres généraux, arithmétique <b>sur registres seulement</b>, code 3-adresses, <b>load/store</b> uniquement pour la mémoire, longueur <b>fixe</b>, <b>pipeline</b> (IF/ID/EX/MA/WB), 1 instruction/cycle. <span class='k'>−</span> peu de modes d'adressage.",
+    "Aujourd'hui : mélange. Les x86 décodent les instructions CISC en <b>micro-opérations RISC</b>."
+  ]},
+  {h:"MIPS", li:[
+    "RISC simple (Nintendo 64, PlayStation, routeurs Cisco). Registres : <span class='k'>zero</span> (0), <span class='k'>v0-v1</span> (résultats), <span class='k'>a0-a3</span> (args), <span class='k'>t0-t9</span> (temporaires <b>non préservés</b>), <span class='k'>s0-s7</span> (sauvés, <b>préservés</b>), <span class='k'>sp</span>, <span class='k'>fp</span>, <span class='k'>ra</span> (retour).",
+    "Les <b>pseudo-instructions</b> (marquées †) sont traduites par l'assembleur (ex. <span class='k'>mul, li, move, b</span>). L'assembleur traduit la forme générale en forme immédiate (<span class='k'>add</span>→<span class='k'>addi</span>) si le 2ᵉ argument est constant.",
+    "Familles : arith (<span class='k'>add/sub/mul/div</span>), logique (<span class='k'>and/or/xor/sll/srl</span>), comparaison (<span class='k'>slt/seq…</span>), contrôle (<span class='k'>b/j/jal/jr, beq/bne/blt…</span>), load/store (<span class='k'>lw/sw/lb/sb, la, li, lui</span>), flottants (coprocesseur 1)."
+  ]},
+  {h:"Sélection d'instructions", li:[
+    "Traduire Tree → ASM = <b>parser l'arbre</b> : trouver un <b>pavage</b> (covering) avec des <b>tuiles</b>. L'ensemble des tuiles = le jeu d'instructions.",
+    "Il y a souvent <b>plusieurs solutions</b> ; selon une fonction de coût, certaines sont meilleures : <b>optimal</b> (localement, aucune fusion ne réduit le coût) vs <b>optimum</b> (globalement le meilleur).",
+    "<b>Maximal Munch</b> : top-down, couvrir avec la <b>plus grande tuile</b>, émettre en ordre inverse → tiling <b>optimal</b>. <b>Programmation dynamique</b> : bottom-up, coût = tuile + sous-arbres → tiling <b>optimum</b> (générateurs BURG, iBurg, MonoBURG)."
+  ]}
+ ]},
+/* ---------- 9 ---------- */
+{id:"backend", num:"09", title:"Backend : liveness, dataflow, SSA", sub:"Calcul de vivacité, analyse de flot de données et forme SSA.", stage:"back",
+ notes:[
+  {h:"Vue d'ensemble du back-end", li:[
+    "Le back-end gère <b>tout ce qui est spécifique au matériel</b>, en trois temps :",
+    "<b>Pré-allocation</b> : CFG, liveness, dataflow, SSA, interference graph, loop unrolling, gestion du cache.",
+    "<b>Allocation de registres</b> : coloration, spilling, coalescing. <b>Post-allocation</b> : ordonnancement, émission du code, GC."
+  ]},
+  {h:"Liveness (vivacité)", li:[
+    "Une variable est <b>vivante</b> en un point si elle contient une valeur qui <b>peut être utilisée plus tard</b>. On peut réutiliser un registre dès que sa variable n'est plus vivante.",
+    "<b>Scopes</b> (front, visibilité textuelle) vs <b>liveness</b> (back, sur tous les temporaries, calcul <b>exact</b> de qui est utilisé en même temps).",
+    "Vocabulaire : <b>def</b> (côté gauche d'une affectation), <b>use</b> (lecture), <b>live-in</b> / <b>live-out</b> (vivant sur une arête entrante / sortante)."
+  ]},
+  {h:"Équations de flot de données", li:[
+    "<span class='k'>in[n]  = use[n] ∪ (out[n] \\ def[n])</span>",
+    "<span class='k'>out[n] = ⋃ in[s]  pour s ∈ succ[n]</span>",
+    "Résolu <b>itérativement</b> jusqu'au <b>point fixe</b>. Le calcul <b>backward</b> (en remontant les arêtes) converge plus vite. Implémentation naïve = quadratique."
+  ]},
+  {h:"Dataflow & optimisations", li:[
+    "Le dataflow est la première étape vers les <b>compilateurs optimisants</b> (qui transforment sans changer la sortie).",
+    "<b>Reaching definitions</b> : <span class='k'>begin[n]=⋃end[p]</span>, <span class='k'>end[n]=gen[n] ∪ (begin[n] \\ kill[n])</span>. Une définition <b>ambiguë</b> = un appel qui peut modifier <span class='k'>t</span>… ou non.",
+    "Optimisations : constant folding/propagation, <b>common subexpression elimination</b>, copy propagation, <b>dead code elimination</b>, alias analysis, lazy code motion. <b>Full employment theorem</b> : on peut toujours inventer une optimisation meilleure."
+  ]},
+  {h:"SSA (Static Single Assignment)", li:[
+    "En forme <b>SSA</b>, chaque variable est la cible d'<b>exactement une</b> affectation. → plus de <span class='k'>kill</span> dans le dataflow, qui se simplifie.",
+    "On donne un <b>nom frais</b> à chaque définition et on le propage. Aux <b>fusions</b> de control flow, on insère une <b>fonction φ</b> : <span class='k'>y3 := φ(y1, y2)</span> choisit la valeur selon l'arête empruntée (implémentée par un move sur chaque arête entrante).",
+    "CFG → SSA : insérer les φ, calculer les <b>dominateurs</b> (<span class='k'>d</span> domine <span class='k'>n</span> si tout chemin de l'entrée à <span class='k'>n</span> passe par <span class='k'>d</span>), puis renommer en parcourant l'<b>arbre des dominateurs</b>. L'algo intelligent utilise la <b>frontière de dominance</b>."
+  ]}
+ ]},
+/* ---------- 10 ---------- */
+{id:"regalloc", num:"10", title:"Allocation de registres", sub:"Coloration de graphe, spilling, coalescing.", stage:"back",
+ notes:[
+  {h:"Le problème & le graphe d'interférence", li:[
+    "Trois questions : comment assigner les variables à un nombre <b>fini</b> de registres ? Que faire si c'est impossible ? Comment le faire efficacement ?",
+    "Deux temporaires <b>interfèrent</b> s'ils ne peuvent pas occuper le même registre (leurs <b>live ranges</b> se chevauchent).",
+    "L'<b>interference graph</b> (IG) : nœuds = temporaries, arête = interférence. Construit à partir de l'analyse de <b>liveness</b>."
+  ]},
+  {h:"Coloration de graphe", li:[
+    "L'allocation de registres se réduit à la <b>coloration de graphe</b> : k couleurs = k registres. Contrairement aux cartes (toujours 4-coloriables), nos IG n'ont <b>pas toujours</b> de solution.",
+    "<b>Workflow</b> : <b>Build</b> (construire l'IG) → <b>Simplify</b> (retirer les nœuds de degré &lt; k) → <b>Select</b> (recolorer en reconstruisant le graphe). On choisit la couleur en <b>first-fit</b> (registres ordonnés), en privilégiant le <b>biased coloring</b>."
+  ]},
+  {h:"Spilling", li:[
+    "Pas assez de registres → on met des variables sur la <b>pile</b> (spilling). Le RISC ne fait pas d'opération mémoire-mémoire → il faut <b>recharger</b> dans des temporaires.",
+    "Qui spiller ? L'ordre de <b>simplification</b> importe peu, l'ordre de <b>spill</b> importe. On spille les temporaires « <b>pas chers</b> » (peu de def/use, attention aux boucles).",
+    "<b>Priorité de spill</b> ≈ <span class='k'>(uses + defs) / degré</span> (avec un poids ×10 dans les boucles). La <b>plus basse</b> priorité est spillée en premier (interfère avec beaucoup mais rarement utilisée)."
+  ]},
+  {h:"Coalescing", li:[
+    "<b>Coalescing</b> : une forme de copy propagation bas niveau. On enlève les <span class='k'>move</span> (comme on enlevait les <span class='k'>jump</span> avec les traces). SSA produit beaucoup de moves inutiles.",
+    "Fusionner deux nœuds reliés par un move <b>améliore la colorabilité</b> (un voisin de moins). Mais il faut rester <b>conservateur</b> : ne pas créer de nœud de degré plus élevé.",
+    "<b>Briggs</b> : fusionner a&amp;b si a&amp;b a moins de k voisins de degré <b>significatif</b>. <b>George</b> : fusionner si chaque voisin de a est soit insignifiant, soit interfère déjà avec b (bien adapté aux <b>vrais registres</b>)."
+  ]},
+  {h:"Nœuds pré-colorés", li:[
+    "Les <b>vrais registres</b> sont des nœuds <b>pré-colorés</b> : le frame pointer <span class='k'>$fp</span>, le stack pointer <span class='k'>$sp</span>, les registres d'arguments <span class='k'>$a0…</span>, de retour <span class='k'>$v0/$v1</span>, l'adresse de retour <span class='k'>$ra</span>.",
+    "Ils interfèrent tous entre eux, ont un <b>degré infini</b> et ne peuvent pas être simplifiés."
+  ]}
+ ]}
+];
+
+/* =========================================================
+   QCM — banque de questions par chapitre
+   answer = index de la bonne réponse · why = explication
+   ========================================================= */
+const QZ = {
+ intro:[
+  {q:"Quelle est la différence essentielle entre un compilateur et un transpileur ?",o:["Le compilateur préserve le sens, pas le transpileur","Le transpileur traduit vers un langage de même niveau d'abstraction, le compilateur vers un niveau différent","Le compilateur ne fait que de l'analyse lexicale","Un transpileur ne peut traduire que vers l'assembleur"],answer:1,why:"Les deux traduisent en préservant le sens, mais le transpileur reste au même niveau (TypeScript→JavaScript) alors que le compilateur change de niveau (source→assembleur)."},
+  {q:"Dans quel bloc du compilateur se trouvent les optimisations indépendantes du langage source et de la cible ?",o:["Front-end","Middle-end","Back-end","L'assembleur"],answer:1,why:"Le middle-end est équidistant de la source et de la cible ; il porte les optimisations génériques et le raffinement de l'IR."},
+  {q:"Que produit l'assembleur ?",o:["Un AST","Un exécutable ELF","Un fichier objet (.o)","Du bytecode portable"],answer:2,why:"L'assembleur traduit l'assembleur en code machine et produit un fichier objet. C'est le linker qui fusionne les .o en exécutable."},
+  {q:"Quelle affirmation sur compilation et interprétation est correcte ?",o:["C est forcément compilé, Python forcément interprété","N'importe quel langage peut être compilé ou interprété","Les interpréteurs ne contiennent jamais de compilateur","Le JIT est une forme d'interprétation pure"],answer:1,why:"Le mode (compilé/interprété) est une propriété de l'implémentation, pas du langage. La plupart des interpréteurs (CPython, Lua) compilent d'abord vers du bytecode."},
+  {q:"Sur le spectre portabilité ↔ performance, lequel offre la meilleure performance sans overhead runtime ?",o:["Interpréteur","JIT","AOT","Bytecode interprété"],answer:2,why:"AOT produit un binaire natif non portable : meilleures performances, aucun overhead à l'exécution. L'interpréteur est le plus portable mais le plus lent."},
+  {q:"Le bootstrapping d'un compilateur consiste à :",o:["Compiler plusieurs fichiers en parallèle","Produire un compilateur auto-compilé (le langage X compilé par un compilateur écrit en X)","Optimiser le démarrage du programme","Lier les bibliothèques dynamiquement"],answer:1,why:"Bootstrapping = compilateur self-compiling. Avantage : un seul langage à maîtriser et un test non trivial du langage lui-même."},
+  {q:"Le préprocesseur C (cpp) est :",o:["Un assembleur","Un interpréteur","Un transpileur source-à-source","Un éditeur de liens"],answer:2,why:"Le cpp applique macros, includes, conditionnels et suppression de commentaires : il produit du source pur à partir de source → c'est un transpileur."}
+ ],
+ ast:[
+  {q:"Pourquoi le texte (chaîne de caractères) est-il une mauvaise structure pour traiter le code source ?",o:["Il prend trop de place","Il n'est pas adapté au traitement structuré ; on lui préfère un arbre","Les regex sont impossibles dessus","Il n'est pas portable"],answer:1,why:"Un flux de caractères est plat ; le traitement (analyses, transformations) a besoin d'une structure arborescente : l'AST."},
+  {q:"Que fait l'analyse lexicale (lexing) ?",o:["Construit l'AST selon une grammaire","Découpe le texte en tokens atomiques décrits par des expressions régulières","Vérifie les types","Lie les usages aux déclarations"],answer:1,why:"Le lexer transforme le flux de caractères en flux de tokens et supprime le bruit (espaces, commentaires)."},
+  {q:"Par défaut, comment Bison (LALR-1) résout-il un conflit shift/reduce ?",o:["Il réduit avec la première règle","Il effectue le shift","Il échoue","Il explore les deux branches"],answer:1,why:"En LALR-1, shift/reduce → shift, et reduce/reduce → première règle. GLR, lui, explore les deux branches (plusieurs piles)."},
+  {q:"Quelle est la différence entre un parse tree et un AST ?",o:["Le parse tree est plus abstrait","L'AST garde la ponctuation et les parenthèses","L'AST abstrait le bruit lexical tout en préservant la sémantique","Ils sont identiques"],answer:2,why:"Le parse tree colle à la grammaire (info redondante) ; l'AST élimine le bruit syntaxique mais conserve le sens."},
+  {q:"Quel test permet de valider la génération de l'AST (lexing + parsing) ?",o:["Comparer les tokens","Pretty-printer l'AST : si l'entrée respecte le style, la sortie doit être identique","Compter les nœuds","Exécuter le programme"],answer:1,why:"Le pretty-printer ré-affiche l'AST ; si l'entrée respecte déjà le coding style, l'aller-retour doit être l'identité."},
+  {q:"Le patron Visiteur permet de :",o:["Mettre tout le code de traitement dans les classes de l'AST","Séparer l'algorithme de la structure via accept/visit et un double dispatch","Supprimer la nécessité du dispatch dynamique","Générer la grammaire automatiquement"],answer:1,why:"accept (dans les nœuds) et visit (dans le visiteur) s'appellent mutuellement → double dispatch ; le traitement reste externe à l'AST."},
+  {q:"Pourquoi simule-t-on le Visiteur par un trampoline en C++ ?",o:["Parce que C++ n'a pas d'héritage","Parce que les multiméthodes (dispatch sur plusieurs arguments) n'existent pas en C++","Pour gagner en performance","Pour éviter les exceptions"],answer:1,why:"Le Visiteur résout l'absence de multiméthodes : virtual ne dispatch que sur l'objet, on veut aussi dispatcher sur le type du traitement."}
+ ],
+ sem:[
+  {q:"Le « string interning » consiste à :",o:["Compresser les chaînes","Garder une occurrence unique par identifiant (ex. itérateur dans un set)","Chiffrer les noms","Internationaliser les messages"],answer:1,why:"Une seule occurrence stockée par identifiant économise temps et mémoire ; en C++ via un std::set dont les itérateurs restent valides."},
+  {q:"Qu'est-ce qu'un scope (portée) ?",o:["La durée de vie d'un objet à l'exécution","La région textuelle où un nom est disponible","Le type d'une variable","L'adresse mémoire d'un symbole"],answer:1,why:"Le scope est une notion textuelle (visibilité). La durée de vie (lifetime) concerne l'exécution et en est distincte."},
+  {q:"Le scoping statique (lexical) permet notamment :",o:["Le binding et le typage statiques","D'éviter toute table des symboles","La compilation paresseuse","Le dynamic dispatch obligatoire"],answer:0,why:"Comme la portée est calculable à la compilation, elle autorise le binding statique, le typage statique et le typage fort."},
+  {q:"Parmi les stratégies de table des symboles, laquelle offre un lookup complet en O(1) au prix de la mémoire ?",o:["Pile de hashtables (une par scope)","Copie de l'environnement courant à chaque scope","Hashtable + listes chaînées (style GCC/Clang)","Aucune"],answer:1,why:"En copiant l'environnement à chaque nouveau scope, le lookup complet devient O(1), mais l'usage mémoire explose."},
+  {q:"Quel est le but du type checking ?",o:["Optimiser le code","Rejeter les valeurs impossibles","Allouer les registres","Désucrer le langage"],answer:1,why:"La vérification de types attrape les situations « exprimables mais impossibles » (ex. additionner un int et un pointeur de fonction)."},
+  {q:"Quelle est la différence entre type statique et type dynamique d'un objet ?",o:["Aucune","Le type statique est connu à la compilation (sur-ensemble des types possibles), le type dynamique est la classe du new C() à l'exécution","Le type dynamique est connu à la compilation","Le type statique change à l'exécution"],answer:1,why:"Type statique = notion de compilation encapsulant tous les types possibles ; type dynamique = la classe réelle construite à l'exécution."},
+  {q:"En notation des règles d'inférence, que signifie le symbole ⊢ ?",o:["« est égal à »","« il est prouvable que… »","« appartient à »","« implique »"],answer:1,why:"⊢ signifie « il est prouvable que ». Ex. : Γ ⊢ e : int se lit « dans l'environnement Γ, il est prouvable que e a le type int »."}
+ ],
+ codegen:[
+  {q:"Une représentation intermédiaire (IR) est :",o:["Obligatoire pour tout compilateur","Préférable pour les optimisations et les compilateurs retargetable, mais non obligatoire","Toujours du bytecode Java","Spécifique à une seule architecture"],answer:1,why:"L'IR n'est pas requise, mais elle factorise N langages × M cibles via un point de passage commun et facilite les optimisations."},
+  {q:"LLVM est principalement :",o:["Un système d'exploitation","Une collection modulaire de technologies de compilation (IR → IR optimisé → ASM, AOT ou JIT)","Un langage de programmation","Un éditeur de liens uniquement"],answer:1,why:"LLVM prend de l'IR, l'optimise puis génère de l'ASM ; il sert de back-end commun (Clang, Rust, Swift…)."},
+  {q:"Quelle affirmation distingue runtime et bibliothèque standard ?",o:["Ils sont identiques","Le runtime est l'environnement minimal pour exécuter le langage ; la stdlib est utile mais non strictement nécessaire","La stdlib gère la mémoire bas niveau","Le runtime est toujours optionnel"],answer:1,why:"On peut écrire des programmes sans stdlib (Rust no_std) mais pas sans runtime, qui fournit gestion mémoire, primitives, dialogue OS."},
+  {q:"Pourquoi un objet « garbage » est-il approximé par la notion d'objet « reachable » ?",o:["Pour gagner du temps","Parce qu'il est en général indécidable de savoir si un objet ne sera plus utilisé","Parce que reachable est plus rapide à calculer que garbage qui est faux","Par convention historique"],answer:1,why:"Savoir si un objet sera réutilisé est indécidable ; on l'approxime en testant s'il reste accessible depuis le root set."},
+  {q:"Quel inconvénient majeur a le reference counting ?",o:["Il est lent à l'allocation","Il ne récupère pas les références cycliques","Il fragmente le tas","Il nécessite de parcourir tout le tas"],answer:1,why:"Dans un cycle, les compteurs ne retombent jamais à zéro. Coût aussi : un mot par objet."},
+  {q:"Quel GC compacte le tas et rend l'allocation aussi simple qu'un incrément de pointeur ?",o:["Reference counting","Mark & sweep","Stop & copy","Boehm GC"],answer:2,why:"Stop & copy recopie les vivants dans une zone contiguë (compaction). Coût : la moitié de la mémoire est inutilisable."},
+  {q:"Le principe « objects die young » motive :",o:["Le reference counting","Les GC générationnels (eden/survivors/tenured)","Le typage fort","La compilation AOT"],answer:1,why:"La plupart des objets meurent vite → on collecte souvent et vite une petite zone (jeune) et rarement la zone des objets âgés."}
+ ],
+ highlevel:[
+  {q:"Le sucre syntaxique (Landin, 1964) :",o:["Augmente l'expressivité du langage","Rend le langage plus lisible/écrivable sans changer son expressivité","Optimise le code généré","Supprime des constructions du cœur"],answer:1,why:"Le sucre est réécrivable (désucrage) avec les constructions du cœur : même expressivité, juste plus de confort."},
+  {q:"Pourquoi le désucrage d'un opérateur comme a ≤ b ≤ c est-il délicat ?",o:["Parce que les comparaisons sont lentes","À cause des effets de bord : il faut éviter de réévaluer b et sauvegarder les opérandes dans des temporaires","Parce que c'est ambigu pour le parser","Parce que ≤ n'existe pas en Tiger"],answer:1,why:"Une traduction naïve réévalue b ; il faut capturer chaque opérande une fois dans un temporaire en préservant l'ordre."},
+  {q:"La surcharge (overloading) est résolue par :",o:["Le garbage collector","Le renommage/mangling des noms — c'est du sucre syntaxique","La liaison dynamique","L'inférence de types uniquement"],answer:1,why:"Chaque variante reçoit un nom unique (mangling, ex. _Z1fi). La surcharge est donc du sucre."},
+  {q:"En Tiger, une variable « échappe » (escaping) quand :",o:["Elle est globale","Elle est accédée depuis une fonction imbriquée (variable non-locale) → ne peut pas tenir en registre","Elle est de type string","Elle est constante"],answer:1,why:"Échapper = ne pas pouvoir être en registre. En Tiger, c'est le cas des variables non-locales accédées par une fonction imbriquée."},
+  {q:"Pourquoi l'analyse d'échappement adopte-t-elle une approche conservatrice ?",o:["Pour aller plus vite","Parce que mettre une variable non-échappante sur la pile est sûr, alors que l'inverse ne l'est pas","Pour économiser la mémoire","Parce que tout est non-local en Tiger"],answer:1,why:"En cas de doute, marquer une variable comme échappante (pile) est inoffensif ; supposer à tort qu'elle ne s'échappe pas casserait le programme."},
+  {q:"Le théorème de robustesse énonce que :",o:["dynamic_type(E) < static_type(E)","static_type(E) < dynamic_type(E)","les deux types sont toujours égaux","le type dynamique est toujours int"],answer:0,why:"Le type dynamique est toujours un sous-type du type statique : un objet peut être plus spécialisé que son type déclaré, jamais plus général."},
+  {q:"À quoi sert le LUB (Least Upper Bound) dans la règle du if avec objets ?",o:["À choisir la branche prise","À donner au if le plus petit super-type commun des deux branches","À détecter les cycles","À allouer les registres"],answer:1,why:"if c then e1:A else e2:B a pour type LUB(A,B), le plus petit type qui soit super-type de A et de B."}
+ ],
+ middle:[
+  {q:"Comparé au register-based, l'IR stack-based (ex. Java bytecode) est :",o:["Plus difficile à interpréter","Compact et simple à interpréter, mais dur à analyser/optimiser","Mieux adapté aux architectures modernes","Sans aucun inconvénient"],answer:1,why:"Stack-based : traduction et interprétation simples, compact, pas de pression registres ; mais analyse/optimisation difficiles et mauvaise adéquation aux archis modernes."},
+  {q:"Quelles propriétés caractérisent le Tree IR de Appel ?",o:["Registres limités et conventions d'appel fixées","Registres illimités (temporaries), cjump 2-voies, aucune convention","Pas d'expressions, uniquement des instructions","Spécifique au MIPS"],answer:1,why:"Le Tree offre des temporaries illimités, des cjump à deux voies, des appels réels et aucune convention — il est plus flexible que l'assembleur."},
+  {q:"Un « temporary » dans le Tree IR est :",o:["Une case mémoire avec une adresse","Un vrai registre matériel","Un registre abstrait encodant le data flow, sans stockage fixe","Un label de saut"],answer:2,why:"Le temp n'est ni une case mémoire ni un registre : pas d'adresse ni d'aliasing ; il représente une valeur nommée, le stockage étant décidé plus tard."},
+  {q:"À quoi sert l'activation frame d'une fonction ?",o:["À stocker le code de la fonction","À contenir paramètres, locaux et état sauvegardé, accédés via le frame pointer","À remplacer les registres","À gérer le garbage collection"],answer:1,why:"La frame (allouée à l'entrée, libérée au retour) tient les paramètres et locaux ; on y accède via $fp."},
+  {q:"Dans la pile d'activation, que désignent $fp et $sp ?",o:["Deux registres de calcul","$fp = frontière interne de la frame, $sp = frontière externe","Le compteur de programme et l'accumulateur","Deux temporaires quelconques"],answer:1,why:"$fp marque la frontière interne du bloc d'activation, $sp la frontière externe ; la pile croît vers le bas."},
+  {q:"À quoi sert le static link ?",o:["À sauvegarder l'adresse de retour","À permettre à une fonction imbriquée d'accéder aux variables non-locales de sa fonction englobante","À gérer les exceptions","À aligner la pile"],answer:1,why:"Le caller passe son $fp comme 1er argument caché : c'est le static link, pointeur vers la frame du parent syntaxique, indispensable au scope statique."},
+  {q:"Pourquoi vouloir « utiliser les registres au maximum » ?",o:["Ils sont plus nombreux que la RAM","À cause de la hiérarchie mémoire : un registre coûte ~1 cycle, la RAM ~100","Ils ne nécessitent pas de frame","Ils sont garbage-collectés"],answer:1,why:"L'écart de latence registre/RAM est énorme (1 vs ~100 cycles), d'où l'importance de l'allocation de registres."}
+ ],
+ linear:[
+  {q:"Pourquoi la traduction de a < b est-elle « sensible au contexte » ?",o:["Parce que < n'est pas associatif","Parce que sa traduction dépend de l'usage (if, affectation, effet de bord)","Parce que les types ne sont pas connus","Parce que b peut être nul"],answer:1,why:"Dans un if on veut un cjump, dans x:=a<b une valeur 0/1, en effet de bord seuls comptent les side-effects de a et b."},
+  {q:"Que sont les shells Ex, Nx, Cx en linéarisation ?",o:["Des types de tokens","Des encapsulations qui retardent la traduction jusqu'à connaître l'usage (expression / statement / condition)","Des registres MIPS","Des phases du GC"],answer:1,why:"On délaie la traduction : Ex (expression), Nx (statement), Cx (condition), puis un_ex/un_nx/un_cx selon l'usage réel."},
+  {q:"Comment traduit-on la création d'un tableau ou la comparaison de chaînes ?",o:["Directement en quelques instructions ASM","En introduisant un runtime (malloc, memcpy…)","Avec un cjump","En les interdisant"],answer:1,why:"Ces opérations nécessitent de la mémoire dynamique : on délègue à des fonctions du runtime."},
+  {q:"Quelle contrainte la LIR impose-t-elle aux appels de fonction ?",o:["Ils doivent être inlinés","Ils ne peuvent apparaître qu'au top-level d'une instruction (extraction d'appel)","Ils doivent retourner void","Ils ne prennent pas d'arguments"],answer:1,why:"Pas d'appel niché dans un binop ou un mem : on l'extrait dans sa propre instruction pour rendre flot et effets de bord explicites."},
+  {q:"En linéarisation, pourquoi remonter un eseq situé à droite d'un binop peut-il être FAUX ?",o:["Parce que l'eseq ne contient rien","À cause des effets de bord : l'instruction de l'eseq peut modifier la 1ère opérande déjà calculée","Parce que binop n'existe pas en LIR","Parce que ça augmente la profondeur"],answer:1,why:"Si s modifie e1, déplacer l'eseq avant l'évaluation de e1 change le résultat ; il faut sauvegarder e1 dans un temporaire d'abord."},
+  {q:"Qu'est-ce qui garantit la terminaison de la linéarisation ?",o:["Le nombre de seq décroît toujours","La profondeur (finie) de l'AST décroît à chaque transformation","Le nombre de registres est borné","Un compteur explicite"],answer:1,why:"Même si on ajoute parfois des seq, la profondeur de l'arbre diminue ; l'AST étant de profondeur finie, on atteint un point fixe."},
+  {q:"Quelle est l'approximation conservatrice utilisée pour la commutativité ?",o:["Tout commute","Rien ne commute","« si e est une constante, alors s et e commutent »","Seuls les mem commutent"],answer:2,why:"La commutativité est indécidable statiquement ; on n'affirme « commute » que dans le cas sûr d'une constante."}
+ ],
+ blocks:[
+  {q:"Qu'est-ce qu'un basic block ?",o:["Un bloc qui contient au moins deux labels","Une séquence toujours entrée au début et sortie à la fin (1er = label, dernier = jump/cjump, rien au milieu)","Une fonction complète","Un nœud de l'AST"],answer:1,why:"Définition exacte : entrée unique au début, sortie unique à la fin, sans label/jump intermédiaire."},
+  {q:"Quelle est la différence de rôle entre AST et CFG ?",o:["Aucune","L'AST raisonne sur la syntaxe (ce qui est écrit), le CFG sur la sémantique (ce qui s'exécute)","Le CFG décrit la grammaire","L'AST contient les registres"],answer:1,why:"AST = structure syntaxique ; CFG = chemins d'exécution possibles (traces)."},
+  {q:"Qu'est-ce qu'une trace ?",o:["Un message de débogage","Un chemin simple dans le CFG (suite de blocs consécutifs, sans répétition)","Un type de token","Une pseudo-instruction MIPS"],answer:1,why:"La trace est un chemin simple ; on les construit pour favoriser le fallthrough et regrouper le code chaud."},
+  {q:"Après construction des traces, pourquoi les cjump deviennent-ils traduisibles en ASM ?",o:["Ils sont supprimés","La branche false tombe en fallthrough et chaque cjump n'a qu'un label explicite","Ils sont transformés en jumps","On ajoute un nop"],answer:1,why:"La forme canonique post-traces correspond exactement à branchement conditionnel + fallthrough de l'assembleur réel."},
+  {q:"Quelle caractéristique appartient au RISC (et pas au CISC) ?",o:["Arithmétique directement en mémoire","Instructions de longueur variable","Arithmétique sur registres seulement + accès mémoire uniquement par load/store","100 à 250 instructions"],answer:2,why:"RISC : load/store, arithmétique sur registres, longueur fixe, pipeline, 1 instruction/cycle. Le reste décrit le CISC."},
+  {q:"En MIPS, les registres t0–t9 sont :",o:["Préservés à travers les appels","Des temporaires non préservés à travers les appels","Réservés à l'OS","Les registres d'arguments"],answer:1,why:"t0–t9 = temporaires non sauvegardés (caller-save) ; s0–s7 sont, eux, préservés (callee-save)."},
+  {q:"La sélection d'instructions par « Maximal Munch » :",o:["Est bottom-up et donne un tiling optimum","Est top-down, couvre avec la plus grande tuile et donne un tiling optimal","Utilise la programmation dynamique","Ignore le jeu d'instructions"],answer:1,why:"Maximal Munch (top-down, plus grande tuile) → optimal. La programmation dynamique (bottom-up, coût minimal) → optimum global."}
+ ],
+ backend:[
+  {q:"Une variable est dite « vivante » (live) en un point si :",o:["Elle a été déclarée dans le scope courant","Elle contient une valeur qui peut être utilisée plus tard","Elle est dans un registre","Elle est globale"],answer:1,why:"La liveness concerne une valeur potentiellement utilisée plus loin ; dès qu'elle ne l'est plus, on peut réutiliser son registre."},
+  {q:"Quelle est l'équation de liveness pour in[n] ?",o:["in[n] = out[n] ∪ def[n]","in[n] = use[n] ∪ (out[n] \\ def[n])","in[n] = def[n] \\ use[n]","in[n] = ⋃ out[s] pour s ∈ succ[n]"],answer:1,why:"in[n] = use[n] ∪ (out[n] privé de def[n]) ; et out[n] = union des in des successeurs. Résolu jusqu'au point fixe."},
+  {q:"Quelle différence entre scopes et liveness ?",o:["Aucune","Scopes = analyse front (visibilité textuelle) ; liveness = analyse back (tous les temporaries, calcul exact)","La liveness ne concerne que les globales","Les scopes sont calculés au back-end"],answer:1,why:"Les scopes relèvent du front-end (règles textuelles) ; la liveness, du back-end, sur tous les temporaries de façon exacte."},
+  {q:"Dans le calcul itératif de liveness, quel sens converge le plus efficacement ?",o:["Forward","Backward (en remontant les arêtes)","Aléatoire","Peu importe, même coût"],answer:1,why:"La liveness se propage des usages vers les définitions ; le parcours backward atteint le point fixe plus vite."},
+  {q:"Qu'apporte la forme SSA au dataflow ?",o:["Elle ajoute des kills","Chaque variable a une seule définition → plus de kills, le dataflow se simplifie","Elle supprime les phi-functions","Elle interdit les boucles"],answer:1,why:"En SSA chaque variable est affectée une seule fois, ce qui élimine les kills et simplifie quasiment toutes les analyses."},
+  {q:"À quoi sert la fonction φ (phi) en SSA ?",o:["À allouer les registres","À combiner les définitions venant de plusieurs blocs aux points de fusion du control flow","À détecter le code mort","À calculer la liveness"],answer:1,why:"y3 := φ(y1,y2) prend la valeur correspondant à l'arête empruntée ; on l'implémente par un move sur chaque arête entrante."},
+  {q:"On dit qu'un nœud d domine un nœud n si :",o:["d est un prédécesseur direct de n","tout chemin de l'entrée jusqu'à n passe par d","n et d sont dans le même bloc","d est défini avant n textuellement"],answer:1,why:"Définition de la dominance : impossible d'atteindre n depuis l'entrée sans passer par d. Base du placement des φ et du renommage SSA."}
+ ],
+ regalloc:[
+  {q:"Quand deux temporaires interfèrent-ils dans le graphe d'interférence ?",o:["Quand ils ont le même nom","Quand leurs live ranges se chevauchent (ne peuvent occuper le même registre)","Quand ils sont dans la même fonction","Quand ils sont constants"],answer:1,why:"Une arête de l'IG relie deux temporaires vivants en même temps : ils ne peuvent pas partager un registre."},
+  {q:"L'allocation de registres se réduit à :",o:["Un tri topologique","La coloration de graphe (k couleurs = k registres)","Un parcours en largeur","La construction de l'AST"],answer:1,why:"k registres = k couleurs. Contrairement aux cartes (4-coloriables), un IG n'a pas toujours de solution pour un k fixé."},
+  {q:"Dans le workflow Build → Simplify → Select, que fait Simplify ?",o:["Construit le graphe","Retire les nœuds de degré strictement inférieur à k","Met des variables sur la pile","Colorie le graphe"],answer:1,why:"Simplify enlève les nœuds de faible degré (toujours colorables) ; Select les recolorie en reconstruisant le graphe."},
+  {q:"Le spilling consiste à :",o:["Fusionner deux registres","Mettre des variables sur la pile faute de registres","Supprimer des instructions","Inverser un cjump"],answer:1,why:"Quand il n'y a pas assez de registres, on déporte des variables sur la pile (et on les recharge dans des temporaires en RISC)."},
+  {q:"Quel temporaire faut-il spiller en priorité ?",o:["Celui de plus haut degré utilisé partout","Celui de plus faible priorité ≈ (uses+defs)/degré, peu utilisé mais interférant beaucoup","Le premier créé","Un registre pré-coloré"],answer:1,why:"On spille les temporaires « pas chers » : faible (uses+defs)/degré, en tenant compte du poids des boucles (×10)."},
+  {q:"Le coalescing est :",o:["L'ajout de moves","Une copy propagation bas niveau qui supprime des moves et améliore la colorabilité","La suppression de registres pré-colorés","Une phase du front-end"],answer:1,why:"On fusionne les nœuds reliés par un move (un voisin de moins) ; analogue au retrait des jumps via les traces."},
+  {q:"Les nœuds pré-colorés (vrais registres : $fp, $sp, $a0, $ra…) :",o:["Sont simplifiés en premier","Ont un degré infini, interfèrent tous entre eux et ne peuvent pas être simplifiés","Sont spillés en priorité","N'apparaissent pas dans l'IG"],answer:1,why:"Les vrais registres sont pré-colorés : degré infini, interférence mutuelle, jamais simplifiables."}
+ ]
+};
+
+/* =========================================================
+   ÉTAT + ROUTAGE
+   ========================================================= */
+let currentChapter = 0;
+let quiz = null;   // {key, title, sub, questions:[...], answers:[], submitted:false, isGlobal:bool}
+
+function store(){try{return window.localStorage}catch(e){return null}}
+function getBest(key){const s=store();if(!s)return null;const v=s.getItem("ccmp_best_"+key);return v?JSON.parse(v):null;}
+function setBest(key,score,total){const s=store();if(!s)return;const cur=getBest(key);if(!cur||score/total>cur.score/cur.total){s.setItem("ccmp_best_"+key,JSON.stringify({score,total}));}}
+
+const views=["home","cours","qcm","global","quiz"];
+function go(v){
+  views.forEach(x=>document.getElementById("view-"+x).classList.toggle("show",x===v));
+  document.querySelectorAll(".nav-links button").forEach(b=>{
+    const n=b.getAttribute("data-nav");
+    b.classList.toggle("active", (v===n) || (v==="quiz" && quiz && ((quiz.isGlobal&&n==="global")||(!quiz.isGlobal&&n==="qcm"))) );
+  });
+  document.getElementById("navlinks").classList.remove("open");
+  if(v==="qcm") renderPicker();
+  if(v==="global") renderGlobalHome();
+  window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
+}
+
+/* =========================================================
+   COURS
+   ========================================================= */
+function renderChapNav(){
+  const nav=document.getElementById("chapnav");
+  let html="", lastStage="";
+  CH.forEach((c,i)=>{
+    if(c.stage!==lastStage){
+      lastStage=c.stage;
+      html+=`<div class="grouplbl"><span class="dot" style="background:${STAGE[c.stage].color}"></span>${STAGE[c.stage].label}</div>`;
+    }
+    html+=`<button class="${i===currentChapter?'active':''}" onclick="selectChapter(${i})">
+      <span class="num">${c.num}</span><span class="lbl">${c.title}</span></button>`;
+  });
+  nav.innerHTML=html;
+}
+function selectChapter(i){currentChapter=i;renderChapNav();renderChapter();document.getElementById('chapnav').classList.remove('open');window.scrollTo({top:0});}
+function renderChapter(){
+  const c=CH[currentChapter];
+  const el=document.getElementById("chapter");
+  let notes=c.notes.map(n=>{
+    const lis=n.li.map(x=>`<li>${x}</li>`).join("");
+    return `<div class="note"><h3>${n.h}</h3><ul>${lis}</ul></div>`;
+  }).join("");
+  const prev=currentChapter>0?CH[currentChapter-1]:null;
+  const next=currentChapter<CH.length-1?CH[currentChapter+1]:null;
+  el.innerHTML=`
+    <div class="crumbs">CHAPITRE <b>${c.num}</b> · ${STAGE[c.stage].label.toUpperCase()}</div>
+    <h2>${c.title}</h2>
+    <p class="sub">${c.sub}</p>
+    <span class="stage-pill"><span class="dot" style="background:${STAGE[c.stage].color}"></span>${STAGE[c.stage].label}</span>
+    ${notes}
+    <div class="chap-foot">
+      <button ${prev?'':'disabled'} onclick="${prev?`selectChapter(${currentChapter-1})`:''}">
+        <div class="dir">← Chapitre précédent</div><div class="t">${prev?prev.num+' · '+prev.title:'—'}</div>
+      </button>
+      <button class="quizlink" onclick="startQuiz('${c.id}')">
+        <div class="dir">QCM du chapitre</div><div class="t">Tester ce cours →</div>
+      </button>
+      <button class="next" ${next?'':'disabled'} onclick="${next?`selectChapter(${currentChapter+1})`:''}">
+        <div class="dir">Chapitre suivant →</div><div class="t">${next?next.num+' · '+next.title:'—'}</div>
+      </button>
+    </div>`;
+}
+
+/* =========================================================
+   PICKER QCM
+   ========================================================= */
+function renderPicker(){
+  const el=document.getElementById("quizpick");
+  el.innerHTML=CH.map(c=>{
+    const b=getBest(c.id);
+    const best=b?`<div class="best">★ Meilleur score : ${b.score}/${b.total}</div>`:`<div class="best" style="color:var(--muted)">Pas encore tenté</div>`;
+    return `<button class="qpick" onclick="startQuiz('${c.id}')">
+      <div class="top"><span class="num">${c.num}</span><span class="count">${QZ[c.id].length} questions</span></div>
+      <h4>${c.title}</h4><p>${c.sub}</p>${best}</button>`;
+  }).join("");
+}
+function renderGlobalHome(){
+  const b=getBest("global");
+  document.getElementById("globbest").textContent=b?("★ meilleur : "+b.score+"/"+b.total):"";
+}
+
+/* =========================================================
+   MOTEUR DE QUIZ
+   ========================================================= */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startQuiz(chId){
+  const c=CH.find(x=>x.id===chId);
+  const qs=QZ[chId].map(q=>({...q, _ord:shuffle(q.o.map((t,i)=>({t,i}))) }));
+  quiz={key:chId, title:c.num+" · "+c.title, sub:c.sub, questions:qs, answers:Array(qs.length).fill(null), submitted:false, isGlobal:false};
+  renderQuiz();go("quiz");
+}
+function startGlobal(){
+  // tire 25 questions au hasard sur tous les chapitres
+  let pool=[];
+  CH.forEach(c=>QZ[c.id].forEach(q=>pool.push({...q,_ch:c.num+" · "+c.title})));
+  pool=shuffle(pool).slice(0,25).map(q=>({...q, _ord:shuffle(q.o.map((t,i)=>({t,i}))) }));
+  quiz={key:"global", title:"QCM Global · examen blanc", sub:"25 questions tirées dans tout le programme", questions:pool, answers:Array(pool.length).fill(null), submitted:false, isGlobal:true};
+  renderQuiz();go("quiz");
+}
+
+function renderQuiz(){
+  document.getElementById("quiztitle").innerHTML=quiz.title+`<small>${quiz.sub}</small>`;
+  document.getElementById("quizback").onclick=()=>go(quiz.isGlobal?"global":"qcm");
+  const cont=document.getElementById("questions");
+  cont.innerHTML=quiz.questions.map((q,qi)=>{
+    const opts=q._ord.map((opt,di)=>{
+      return `<button class="opt" data-q="${qi}" data-opt="${opt.i}" onclick="pick(${qi},${opt.i})">
+        <span class="mark">${String.fromCharCode(65+di)}</span><span>${opt.t}</span></button>`;
+    }).join("");
+    const src=quiz.isGlobal?`<div class="crumbs" style="font-family:'JetBrains Mono';font-size:11px;color:var(--muted);margin-bottom:8px">${q._ch}</div>`:"";
+    return `<div class="q" id="q-${qi}">
+      ${src}
+      <div class="qhead"><span class="qnum">Q${qi+1}</span><span class="qtext">${q.q}</span></div>
+      ${opts}
+      <div class="explain" id="exp-${qi}"></div>
+    </div>`;
+  }).join("");
+  document.getElementById("result").classList.remove("show");
+  updateActions();updateProgress();
+}
+
+function pick(qi,oi){
+  if(quiz.submitted)return;
+  quiz.answers[qi]=oi;
+  document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(b=>{
+    b.classList.toggle("sel", parseInt(b.getAttribute("data-opt"))===oi);
+  });
+  updateActions();updateProgress();
+}
+function updateProgress(){
+  const answered=quiz.answers.filter(a=>a!==null).length;
+  const total=quiz.questions.length;
+  document.getElementById("progbar").style.width=(answered/total*100)+"%";
+  document.getElementById("progcount").textContent=answered+" / "+total;
+}
+function updateActions(){
+  const acts=document.getElementById("quizactions");
+  if(quiz.submitted){acts.innerHTML="";return;}
+  const answered=quiz.answers.filter(a=>a!==null).length;
+  const all=answered===quiz.questions.length;
+  acts.innerHTML=`<button class="btn amber" onclick="submitQuiz()" ${all?'':'disabled style="opacity:.4;cursor:not-allowed"'}>
+    ${all?'Valider mes réponses':'Réponds à toutes les questions ('+answered+'/'+quiz.questions.length+')'}</button>`;
+}
+
+function submitQuiz(){
+  if(quiz.answers.some(a=>a===null))return;
+  quiz.submitted=true;
+  let score=0;
+  quiz.questions.forEach((q,qi)=>{
+    const chosen=quiz.answers[qi];
+    if(chosen===q.answer)score++;
+    document.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(b=>{
+      const oi=parseInt(b.getAttribute("data-opt"));
+      b.disabled=true;
+      if(oi===q.answer)b.classList.add("correct");
+      else if(oi===chosen)b.classList.add("wrong");
+    });
+    const exp=document.getElementById("exp-"+qi);
+    const ok=chosen===q.answer;
+    exp.innerHTML=(ok?"<b>Correct.</b> ":"<b style='color:var(--red)'>Réponse : "+q.o[q.answer]+".</b> ")+q.why;
+    exp.classList.add("show");
+  });
+  setBest(quiz.key,score,quiz.questions.length);
+  showResult(score);
+  updateActions();
+  document.getElementById("progbar").style.width="100%";
+  document.getElementById("progcount").textContent=quiz.questions.length+" / "+quiz.questions.length;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showResult(score){
+  const total=quiz.questions.length;
+  const pct=score/total;
+  let verdict, sub;
+  if(pct===1){verdict="Sans faute. 🏆";sub="Maîtrise totale de ce chapitre.";}
+  else if(pct>=.8){verdict="Très solide.";sub="Quelques détails à revoir, mais l'essentiel est acquis.";}
+  else if(pct>=.6){verdict="Ça vient.";sub="Relis les fiches concernées et retente.";}
+  else if(pct>=.4){verdict="À retravailler.";sub="Reprends le cours du chapitre avant de réessayer.";}
+  else{verdict="Il faut relire le cours.";sub="Pas de panique — la fiche du chapitre couvre tout ça.";}
+  const r=document.getElementById("result");
+  const review=quiz.isGlobal?`<button class="btn ghost" onclick="startGlobal()">Nouvel examen (autres questions)</button>`:`<button class="btn ghost" onclick="startQuiz('${quiz.key}')">Recommencer ce QCM</button>`;
+  const courslink=!quiz.isGlobal?`<button class="btn" onclick="openChapterById('${quiz.key}')">Revoir le cours</button>`:`<button class="btn" onclick="go('qcm')">Voir les QCM par chapitre</button>`;
+  r.innerHTML=`
+    <div class="score">${score}<small>/${total}</small></div>
+    <div class="verdict">${verdict}</div>
+    <div class="sub">${sub}</div>
+    <div class="rbtns">${review}${courslink}</div>`;
+  r.classList.add("show");
+}
+function openChapterById(id){const i=CH.findIndex(c=>c.id===id);if(i>=0){currentChapter=i;renderChapNav();renderChapter();}go("cours");}
+
+/* INIT */
+renderChapNav();
+renderChapter();
+document.getElementById("foot-progress").textContent="10 chapitres · "+Object.values(QZ).reduce((a,q)=>a+q.length,0)+" questions";
+go("home");
+</script>
+</body>
+</html>
